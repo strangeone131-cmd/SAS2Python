@@ -1,0 +1,301 @@
+<!DOCTYPE html><html lang=en><head><meta charset=utf-8><title>SAS to Python demo</title>
+<meta name="claude:search" content="A side-by-side walkthrough of a SAS sales report job converted to Python. Ten steps each show the SAS code, the matching Python, what the step does and why, and its result. Covers RETAIN, SELECT INTO lists, PROC SUMMARY and PROC TRANSPOSE. Dark plum page with paired bars and code panels; a code comparison or migration demo.">
+<meta name=viewport content="width=device-width,initial-scale=1"><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300&family=Inter:wght@400;500;600&family=IBM+Plex+Mono&display=swap"><style>
+:root{color-scheme:dark;--bg:#1a0f1f;--up:#241729;--line:#46344f;--ink:#fff;--soft:#d5c9dc;--rose:#ff8fa3;--dusk:#8f7aa8}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,4vw,64px);padding-inline:max(5vw,16px)}.band:nth-of-type(even){background:var(--up)}.in{max-width:1240px;margin:auto}
+h1,h2,.big,.fig b,output{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);max-width:20em}h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:20px}
+h3{font:600 17px/1.4 Inter,sans-serif;margin:32px 0 12px}h4{font:600 15px/1.4 Inter,sans-serif;margin:0 0 8px}
+p{margin:0 0 12px;max-width:68ch;color:var(--soft)}p b,.note b{color:var(--ink)}.lead{font-size:18px;margin-top:20px}.note{font-size:14px;margin-top:12px}
+.figs{display:flex;flex-wrap:wrap;gap:20px 56px;margin:28px 0 12px}.fig b{display:block;font-size:clamp(30px,4.4vw,48px);font-variant-numeric:tabular-nums}.fig span{color:var(--soft)}.fig.s span::before,.fig.p span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;background:var(--rose)}.fig.p span::before{background:var(--dusk)}
+.chart{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(4px,1.2vw,18px);margin-top:28px}.cols{height:clamp(150px,24vw,270px);display:flex;align-items:flex-end;gap:2px}.cols>*{flex:1;background:var(--rose)}.cols u{background:var(--dusk)}.chart b{display:block;text-align:center;font-weight:400;font-size:13px;color:var(--soft);margin-top:8px}
+nav{position:sticky;top:0;z-index:3;background:var(--bg);border-block:1px solid var(--line);padding-inline:max(5vw,16px);overflow-x:auto}nav div{display:flex;gap:4px;max-width:1240px;margin:auto}nav a{flex:none;color:var(--ink);text-decoration:none;padding:11px 12px;font-size:15px}nav a:hover{color:var(--rose)}
+.ww,.pair,.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 32px}.two{margin-top:16px;gap:16px;align-items:start}
+.code{margin:0;background:#120a16;border:1px solid var(--line)}figcaption{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 4px 16px;border-bottom:1px solid var(--line)}
+button{font:500 14px Inter,sans-serif;color:var(--ink);background:none;border:1px solid var(--dusk);min-height:44px;padding:0 16px;cursor:pointer}button:hover{background:var(--line)}.copy{border-color:transparent}:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+pre{margin:0;padding:16px;overflow:auto;font:13px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace}code{font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace}code i{font-style:normal;color:#b7a4c6}mark{background:#5b2a3d;color:#fff;display:inline-block;min-width:100%}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:14px;width:100%}th,td{text-align:left;padding:7px 14px 7px 0;border-bottom:1px solid var(--line);white-space:nowrap}thead th{font-weight:500;color:var(--soft)}.n{text-align:right;font-variant-numeric:tabular-nums}
+.tall{max-height:440px;overflow:auto}.tall .scroll{overflow:visible}.tall th{position:sticky;top:0;background:var(--up)}.band:nth-of-type(even) .tall th{background:var(--up)}.band:nth-of-type(odd) .tall th{background:var(--bg)}
+.wide th[colspan]{text-align:center;color:var(--ink);border-left:1px solid var(--line)}.wide td,.wide thead tr:last-child th{padding-inline:12px}.wide tbody th,.wide th[rowspan]{position:sticky;left:0;background:var(--up)}.band:nth-of-type(odd) .wide tbody th,.band:nth-of-type(odd) .wide th[rowspan]{background:var(--bg)}.wide tr:last-child>*{font-weight:600}.df{text-decoration:underline;text-decoration-color:var(--rose);text-underline-offset:4px}.sync{margin-bottom:28px}
+.big{font-size:48px;color:var(--ink)}.big span{font:16px Inter,sans-serif;letter-spacing:0;color:var(--soft)}
+.lists{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.wire{display:flex;gap:16px;align-items:center;max-width:none;color:var(--ink)}.wire code{flex:1;border-block:1px solid var(--rose);padding:12px 0;font-size:14px;color:var(--rose);text-align:center}
+.bars>div{display:grid;grid-template-columns:190px minmax(0,1fr) 100px;gap:16px;align-items:center;padding:6px 0}.bar{height:28px;background:var(--rose)}.bars b{text-align:right}
+.ret{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:40px;align-items:center}.rt tr.on td{background:#5b2a3d}.rt td:first-child,.rt th:first-child{padding-left:10px}output{display:block;font-size:104px;color:var(--rose)}.held p{margin:0 0 12px}
+.cheat{border:1px solid var(--rose);padding:20px;margin-top:20px}.cheat pre{padding:0 0 12px}.cheat p{margin:0}
+ul{margin:0;padding-left:20px;max-width:68ch;color:var(--soft)}li{margin-bottom:8px}
+@media(max-width:860px){.ww,.two,.pair,.ret,.lists{grid-template-columns:minmax(0,1fr)}.wire{flex-direction:column}.wire code{width:100%}.bars>div{grid-template-columns:1fr auto}.bars span{grid-column:1/-1}output{font-size:72px}}
+@media(max-width:600px){table{font-size:13px}td,th{padding-right:10px}}
+</style></head><body>
+<header class=band><div class=in><h1>Rebuilt in Python, a SAS job gives the same counts and sales within 10 cents</h1>
+<p class=lead>The job picks states from one table, uses that list to pull 1998 furniture sales from a second table, and reports counts and sales by product and month. AI converted it to Python, step by step.</p>
+<div class=figs><div class="fig s"><b>$2,747,689.72</b><span>SAS total sales</span></div><div class="fig p"><b>$2,747,689.62</b><span>Python total sales</span></div><div class=fig><b>3,456</b><span>sales rows counted in both</span></div></div>
+<div class=chart role=img aria-label="Sales by month in 1998. The SAS and Python bars are the same height in every month."><div><div class=cols><s style="height:92.63%"></s><u style="height:92.63%"></u></div><b>Jan</b></div><div><div class=cols><s style="height:93.27%"></s><u style="height:93.27%"></u></div><b>Feb</b></div><div><div class=cols><s style="height:97.42%"></s><u style="height:97.42%"></u></div><b>Mar</b></div><div><div class=cols><s style="height:93.10%"></s><u style="height:93.10%"></u></div><b>Apr</b></div><div><div class=cols><s style="height:93.18%"></s><u style="height:93.18%"></u></div><b>May</b></div><div><div class=cols><s style="height:92.86%"></s><u style="height:92.86%"></u></div><b>Jun</b></div><div><div class=cols><s style="height:100.00%"></s><u style="height:100.00%"></u></div><b>Jul</b></div><div><div class=cols><s style="height:97.04%"></s><u style="height:97.04%"></u></div><b>Aug</b></div><div><div class=cols><s style="height:92.57%"></s><u style="height:92.57%"></u></div><b>Sep</b></div><div><div class=cols><s style="height:95.18%"></s><u style="height:95.18%"></u></div><b>Oct</b></div><div><div class=cols><s style="height:96.78%"></s><u style="height:96.78%"></u></div><b>Nov</b></div><div><div class=cols><s style="height:94.35%"></s><u style="height:94.35%"></u></div><b>Dec</b></div></div><p class=note>Total sales for each month of 1998, SAS beside Python.</p></div></header><nav aria-label="Steps"><div><a href="#premise">Premise</a><a href="#step-1">Step 1</a><a href="#step-2">Step 2</a><a href="#step-3">Step 3</a><a href="#step-4">Step 4</a><a href="#step-5">Step 5</a><a href="#step-6">Step 6</a><a href="#step-7">Step 7</a><a href="#step-8">Step 8</a><a href="#step-9">Step 9</a><a href="#step-10">Step 10</a><a href="#result">Result</a></div></nav><main><section id=premise class=band><div class=in><h2>The job is awkward on purpose</h2><div class=ww><div><p>Some of these steps could be written more simply. They use SAS features with no direct match in Python, so the conversion has something real to prove.</p><p>The two tables come from the SAS help library. For Python they sit in two separate SQLite databases, standing in for two servers.</p></div><ul><li>Convert what each step does, not only its final answer.</li><li>Keep the two servers apart, with no join between them.</li><li>Convert RETAIN as a value carried from row to row, never as a count function.</li><li>Compare the final results with the real SAS output.</li></ul></div>
+<h3>Settings, the only lines to change for another run</h3><div class=two><figure class=code><figcaption><b>SAS</b><button type=button class=copy>Copy</button></figcaption><pre tabindex=0><code>%let source     = sashelp.us_data;             <i>/* first table ("server A")   */</i>
+%let key        = statename;                   <i>/* text column to collect     */</i>
+%let filter     = population_2010 &gt; 4000000;   <i>/* which rows to keep         */</i>
+%let target     = sashelp.prdsal2;             <i>/* second table ("server B")  */</i>
+%let target_key = state;                       <i>/* matching column there      */</i>
+%let sales_year = 1998;                        <i>/* year of sales to pull      */</i>
+%let batch_size = 10;                          <i>/* names sent per query       */</i></code></pre></figure><figure class=code><figcaption><b>Python</b><button type=button class=copy>Copy</button></figcaption><pre tabindex=0><code>SERVER_A = DATA / "server_a.db"            <i># first server</i>
+SERVER_B = DATA / "server_b.db"            <i># second server</i>
+SOURCE = "us_data"                         <i># table on server A</i>
+KEY = "statename"                          <i># text column to collect</i>
+FILTER = "population_2010 &gt; 4000000"       <i># which rows to keep</i>
+TARGET = "prdsal2"                         <i># table on server B</i>
+TARGET_KEY = "state"                       <i># matching column there</i>
+SALES_YEAR = 1998                          <i># year of sales to pull</i>
+BATCH_SIZE = 10                            <i># names sent per query</i></code></pre></figure></div></div></section><section id=step-1 class=band><div class=in><h2>Step 1. Collect the state names</h2><div class=ww><p><b>What it does.</b> Selects each state with a 2010 population above 4 million, once.</p><p><b>Why it’s done this way.</b> This is the list that will go to the other server. Its length isn’t known in advance, so nothing later assumes one.</p></div><div class=two><figure class=code><figcaption><b>SAS</b><button type=button class=copy>Copy</button></figcaption><pre tabindex=0><code>proc sql noprint;
+   create table work.key_values as
+   select distinct &amp;key as key_value
+   from &amp;source
+   where (&amp;filter) and not missing(&amp;key)
+   order by key_value;
+quit;</code></pre></figure><figure class=code><figcaption><b>Python</b><button type=button class=copy>Copy</button></figcaption><pre tabindex=0><code>def collect_names():
+    sql = f"""
+        SELECT DISTINCT {KEY}
+        FROM {SOURCE}
+        WHERE ({FILTER}) AND {KEY} IS NOT NULL
+        ORDER BY {KEY}
+    """
+    with closing(connect(SERVER_A)) as server_a:
+        return [row[0] for row in server_a.execute(sql)]</code></pre></figure></div><h3>Result from the Python run</h3><p class=big>26 <span>of 52 rows on server A pass the filter</span></p></div></section><section id=step-2 class=band><div class=in><h2>Step 2. Split the list into batches</h2><div class=ww><p><b>What it does.</b> Puts names 1 to 10 in batch 1, 11 to 20 in batch 2, and so on.</p><p><b>Why it’s done this way.</b> Databases limit how large a SQL statement can be, so a long list can’t always go in one query. The number of batches comes from the length of the list.</p></div><div class=two><figure class=code><figcaption><b>SAS</b><button type=button class=copy>Copy</button></figcaption><pre tabindex=0><code>data work.key_batches;
+   set work.key_values;
+   batch_no = ceil(_n_ / &amp;batch_size);
+run;</code></pre></figure><figure class=code><figcaption><b>Python</b><button type=button class=copy>Copy</button></figcaption><pre tabindex=0><code>def split_into_batches(names):
+    batches = {}
+    for n, name in enumerate(names, start=1):
+        batches.setdefault(math.ceil(n / BATCH_SIZE), []).append(name)
+    return batches</code></pre></figure></div><h3>Result from the Python run</h3><div class=lists><div><h4>Batch 1, 10 names</h4><p>Alabama, Arizona, <b>California</b>, <b>Colorado</b>, <b>Florida</b>, Georgia, <b>Illinois</b>, Indiana, Kentucky, Louisiana</p></div><div><h4>Batch 2, 10 names</h4><p>Maryland, Massachusetts, Michigan, Minnesota, Missouri, New Jersey, <b>New York</b>, <b>North Carolina</b>, Ohio, Pennsylvania</p></div><div><h4>Batch 3, 6 names</h4><p>South Carolina, Tennessee, <b>Texas</b>, Virginia, <b>Washington</b>, Wisconsin</p></div></div><p class=note>States in bold have sales on server B. The others are sent anyway, because server A cannot know that.</p></div></section><section id=step-3 class=band><div class=in><h2>Step 3. Query the second server, one batch at a time</h2><div class=ww><p><b>What it does.</b> Turns each batch into a list of names and uses it to filter the sales table. The results are stacked.</p><p><b>Why it’s done this way.</b> A join isn’t possible across two servers, so only a list of values passes between them. SAS builds the list with SELECT INTO. Python passes it as query parameters.</p></div><div class=two><figure class=code><figcaption><b>SAS</b><button type=button class=copy>Copy</button></figcaption><pre tabindex=0><code>%macro query_in_batches;
+   %local i key_count batch_count;
+
+   proc sql noprint;
+      select count(*), coalesce(max(batch_no), 0)
+         into :key_count trimmed, :batch_count trimmed
+      from work.key_batches;
+
+      <i>/* Start with an empty copy of the second table. */</i>
+      create table work.matched as
+      select 0 as batch_no, *
+      from &amp;target
+      where 0 = 1;
+   quit;
+
+   %put NOTE: &amp;key_count names, &amp;batch_count batches of up to &amp;batch_size;
+
+   %do i = 1 %to &amp;batch_count;
+      %global key_list&amp;i;
+
+      proc sql noprint;
+         select quote(strip(key_value), "'")
+            into :key_list&amp;i separated by ','
+         from work.key_batches
+         where batch_no = &amp;i;
+
+         create table work.batch_pull as
+         select &amp;i as batch_no, *
+         from &amp;target
+         where &amp;target_key in (&amp;&amp;key_list&amp;i)
+           and year = &amp;sales_year;
+      quit;
+
+      %put NOTE: key_list&amp;i = &amp;&amp;key_list&amp;i;
+
+      proc append base=work.matched data=work.batch_pull;
+      run;
+   %end;
+
+   %if &amp;batch_count = 0 %then
+      %put WARNING: No rows matched the filter, so no queries were sent.;
+%mend query_in_batches;
+
+%query_in_batches</code></pre></figure><figure class=code><figcaption><b>Python</b><button type=button class=copy>Copy</button></figcaption><pre tabindex=0><code>def query_in_batches(batches):
+    with closing(connect(SERVER_B)) as server_b:
+        <i># An empty copy of the second table, as in SAS.</i>
+        matched = [pd.read_sql_query(
+            f"SELECT 0 AS batch_no, * FROM {TARGET} WHERE 0 = 1", server_b)]
+
+        for batch_no, key_list in batches.items():
+            marks = ", ".join("?" for _ in key_list)
+            sql = f"""
+                SELECT {batch_no} AS batch_no, *
+                FROM {TARGET}
+                WHERE {TARGET_KEY} IN ({marks})
+                  AND year = ?
+                ORDER BY rowid
+            """
+            matched.append(pd.read_sql_query(
+                sql, server_b, params=[*key_list, SALES_YEAR]))
+
+    pulled = [table for table in matched if len(table)]
+    return pd.concat(pulled, ignore_index=True) if pulled else matched[0]</code></pre></figure></div><h3>Result from the Python run</h3><p class=wire><span>Server A</span><code>&#x27;South Carolina&#x27;, &#x27;Tennessee&#x27;, &#x27;Texas&#x27;, &#x27;Virginia&#x27;, &#x27;Washington&#x27;, &#x27;Wisconsin&#x27;</code><span>Server B</span></p><p class=note>This is the third list, and lists like it are all that passes from one server to the other.</p></div></section><section id=step-4 class=band><div class=in><h2>Step 4. Check what each batch returned</h2><div class=ww><p><b>What it does.</b> Lists the names sent and the rows returned.</p><p><b>Why it’s done this way.</b> It proves the batches ran, and gives figures to check one version against the other.</p></div><div class=two><figure class=code><figcaption><b>SAS</b><button type=button class=copy>Copy</button></figcaption><pre tabindex=0><code>proc sql;
+   title "Queries sent to &amp;target for &amp;sales_year";
+   select b.batch_no,
+          b.names_sent,
+          coalesce(m.rows_returned, 0) as rows_returned
+   from (select batch_no, count(*) as names_sent
+            from work.key_batches
+            group by batch_no) as b
+        left join
+        (select batch_no, count(*) as rows_returned
+            from work.matched
+            group by batch_no) as m
+        on b.batch_no = m.batch_no
+   order by b.batch_no;
+
+   title "All batches together";
+   select count(*) as total_rows, count(distinct &amp;target_key) as names_found
+   from work.matched;
+quit;
+title;</code></pre></figure><figure class=code><figcaption><b>Python</b><button type=button class=copy>Copy</button></figcaption><pre tabindex=0><code>def show_batches(batches, matched):
+    print(f"Queries sent to {TARGET} for {SALES_YEAR}")
+    print(f"{'batch':&gt;7}{'names sent':&gt;12}{'rows returned':&gt;15}")
+    for batch_no, key_list in batches.items():
+        rows = int((matched["batch_no"] == batch_no).sum())
+        print(f"{batch_no:&gt;7}{len(key_list):&gt;12}{rows:&gt;15,}")
+    print(f"Total rows: {len(matched):,}, "
+          f"names found: {matched[TARGET_KEY].nunique()}\n")</code></pre></figure></div><h3>Result from the Python run</h3><div class=bars><div><span>Batch 1: 10 names sent</span><div class=bar style="width:100.0%"></div><b>2,304 rows</b></div><div><span>Batch 2: 10 names sent</span><div class=bar style="width:25.0%"></div><b>576 rows</b></div><div><span>Batch 3: 6 names sent</span><div class=bar style="width:25.0%"></div><b>576 rows</b></div></div><p class=note>3,456 rows came back in total, from 8 states.</p></div></section><section id=step-5 class=band><div class=in><h2>Step 5. Sort by month, then product</h2><div class=ww><p><b>What it does.</b> Brings all rows for the same month and product together.</p><p><b>Why it’s done this way.</b> The next step works down the table one row at a time, so it depends on this order. Both versions keep tied rows in their original order.</p></div><div class=two><figure class=code><figcaption><b>SAS</b><button type=button class=copy>Copy</button></figcaption><pre tabindex=0><code>proc sort data=work.matched out=work.sales_sorted;
+   by monyr product;
+run;</code></pre></figure><figure class=code><figcaption><b>Python</b><button type=button class=copy>Copy</button></figcaption><pre tabindex=0><code>def sort_sales(matched):
+    return matched.sort_values(["monyr", "product"], kind="stable",
+                               ignore_index=True)</code></pre></figure></div><h3>Result from the Python run</h3><div class=pair><div><h4>As pulled</h4><div class=scroll><table class=""><thead><tr><th>Month</th><th>Product</th><th>State</th><th class=n>Actual</th></tr></thead><tbody><tr><td>Jan 1998</td><td>SOFA</td><td>California</td><td class=n>$2,973.30</td></tr><tr><td>Feb 1998</td><td>SOFA</td><td>California</td><td class=n>$1,507.90</td></tr><tr><td>Mar 1998</td><td>SOFA</td><td>California</td><td class=n>$1,504.50</td></tr><tr><td>Apr 1998</td><td>SOFA</td><td>California</td><td class=n>$875.50</td></tr><tr><td>May 1998</td><td>SOFA</td><td>California</td><td class=n>$2,250.80</td></tr></tbody></table></div></div><div><h4>After sorting</h4><div class=scroll><table class=""><thead><tr><th>Month</th><th>Product</th><th>State</th><th class=n>Actual</th></tr></thead><tbody><tr><td>Jan 1998</td><td>BED</td><td>California</td><td class=n>$1,111.80</td></tr><tr><td>Jan 1998</td><td>BED</td><td>California</td><td class=n>$2,101.20</td></tr><tr><td>Jan 1998</td><td>BED</td><td>California</td><td class=n>$705.50</td></tr><tr><td>Jan 1998</td><td>BED</td><td>California</td><td class=n>$132.60</td></tr><tr><td>Jan 1998</td><td>BED</td><td>California</td><td class=n>$1,898.90</td></tr></tbody></table></div></div></div></div></section><section id=step-6 class=band><div class=in><h2>Step 6. Count the rows with RETAIN</h2><div class=ww><p><b>What it does.</b> The count starts at 1, goes up by one on each row, and restarts when the product or month changes.</p><p><b>Why it’s done this way.</b> A SQL COUNT would be simpler. RETAIN is used on purpose, to test whether it is converted as a value carried from row to row. The highlighted lines are the ones to compare.</p></div><div class=two><figure class=code><figcaption><b>SAS</b><button type=button class=copy>Copy</button></figcaption><pre tabindex=0><code>data work.sales_counted;
+   set work.sales_sorted;
+   by monyr product;
+<mark>   retain prod_count;</mark>
+<mark>   if first.product then prod_count = 1;</mark>
+<mark>   else prod_count = prod_count + 1;</mark>
+run;</code></pre></figure><figure class=code><figcaption><b>Python</b><button type=button class=copy>Copy</button></figcaption><pre tabindex=0><code>def count_with_retain(sales):
+<mark>    prod_count = None                      <i># retain prod_count;</i></mark>
+    last_month = last_product = None       <i># needed to work out first.product</i>
+    counts = []
+
+    for month, product in zip(sales["monyr"], sales["product"]):
+        first_product = month != last_month or product != last_product
+
+        if first_product:                  <i># if first.product then</i>
+<mark>            prod_count = 1                 <i>#    prod_count = 1;</i></mark>
+        else:                              <i># else</i>
+<mark>            prod_count = prod_count + 1    <i>#    prod_count = prod_count + 1;</i></mark>
+
+        counts.append(prod_count)          <i># the row is written out</i>
+        last_month, last_product = month, product
+
+    return sales.assign(prod_count=counts)</code></pre></figure></div><div class=cheat><h4>The shortcut that would be cheating</h4><pre><code>sales.groupby(["monyr", "product"]).cumcount() + 1</code></pre><p>It gives exactly the same numbers, so matching results can’t expose it. The only way to know RETAIN was converted properly is to read the code.</p></div><h3>Result from the Python run</h3><div class=ret><div><div class=scroll><table class="rt"><thead><tr><th class=n>Row</th><th>Month</th><th>Product</th><th class=n>Actual</th><th class=n>prod_count</th></tr></thead><tbody><tr><td class=n>69</td><td>Jan 1998</td><td>BED</td><td class=n>$545.00</td><td class=n>69</td></tr><tr><td class=n>70</td><td>Jan 1998</td><td>BED</td><td class=n>$892.00</td><td class=n>70</td></tr><tr><td class=n>71</td><td>Jan 1998</td><td>BED</td><td class=n>$2,010.00</td><td class=n>71</td></tr><tr><td class=n>72</td><td>Jan 1998</td><td>BED</td><td class=n>$1,920.00</td><td class=n>72</td></tr><tr><td class=n>73</td><td>Jan 1998</td><td>CHAIR</td><td class=n>$1,989.00</td><td class=n>1</td></tr><tr><td class=n>74</td><td>Jan 1998</td><td>CHAIR</td><td class=n>$1,934.60</td><td class=n>2</td></tr><tr><td class=n>75</td><td>Jan 1998</td><td>CHAIR</td><td class=n>$1,254.60</td><td class=n>3</td></tr><tr><td class=n>76</td><td>Jan 1998</td><td>CHAIR</td><td class=n>$2,230.40</td><td class=n>4</td></tr><tr><td class=n>77</td><td>Jan 1998</td><td>CHAIR</td><td class=n>$3,226.60</td><td class=n>5</td></tr></tbody></table></div></div><div class=held><p>Value RETAIN is holding</p><output id=held>72</output><p id=why>The last BED row for January. The count has reached 72.</p><button type=button id=next>Next row</button></div></div></div></section><section id=step-7 class=band><div class=in><h2>Step 7. Summarize by month and product</h2><div class=ww><p><b>What it does.</b> Adds up sales and takes the highest count in each group.</p><p><b>Why it’s done this way.</b> The highest count is the last value RETAIN reached, so the report depends on step 6 having worked.</p></div><div class=two><figure class=code><figcaption><b>SAS</b><button type=button class=copy>Copy</button></figcaption><pre tabindex=0><code>proc summary data=work.sales_counted nway;
+   class monyr product;
+   var actual prod_count;
+   output out=work.monthly_summary(drop=_type_ _freq_)
+          sum(actual)     = total_sales
+          max(prod_count) = prod_count;
+run;
+
+title "Summary by month and product";
+proc print data=work.monthly_summary noobs;
+   format total_sales dollar16.2;
+run;</code></pre></figure><figure class=code><figcaption><b>Python</b><button type=button class=copy>Copy</button></figcaption><pre tabindex=0><code>def summarize(sales):
+    return sales.groupby(["monyr", "product"], as_index=False).agg(
+        total_sales=("actual", "sum"),
+        prod_count=("prod_count", "max"),
+    )</code></pre></figure></div><h3>Compared with the results exported from SAS</h3><div class=tall><div class=scroll><table class=""><thead><tr><th>Month</th><th>Product</th><th class=n>Count, SAS</th><th class=n>Count, Python</th><th class=n>Sales, SAS</th><th class=n>Sales, Python</th><th class=n>Difference</th></tr></thead><tbody><tr><td>Jan 1998</td><td>BED</td><td class=n>72</td><td class=n>72</td><td class=n>$55,745.01</td><td class=n>$55,744.99</td><td class=n>$0.02</td></tr><tr><td>Jan 1998</td><td>CHAIR</td><td class=n>72</td><td class=n>72</td><td class=n>$53,444.00</td><td class=n>$53,443.99</td><td class=n>$0.01</td></tr><tr><td>Jan 1998</td><td>DESK</td><td class=n>72</td><td class=n>72</td><td class=n>$48,325.88</td><td class=n>$48,325.86</td><td class=n>$0.02</td></tr><tr><td>Jan 1998</td><td>SOFA</td><td class=n>72</td><td class=n>72</td><td class=n>$66,070.91</td><td class=n>$66,070.91</td><td class=n>$0.00</td></tr><tr><td>Feb 1998</td><td>BED</td><td class=n>72</td><td class=n>72</td><td class=n>$52,181.48</td><td class=n>$52,181.46</td><td class=n>$0.02</td></tr><tr><td>Feb 1998</td><td>CHAIR</td><td class=n>72</td><td class=n>72</td><td class=n>$58,058.33</td><td class=n>$58,058.35</td><td class=n>$0.02</td></tr><tr><td>Feb 1998</td><td>DESK</td><td class=n>72</td><td class=n>72</td><td class=n>$58,713.18</td><td class=n>$58,713.17</td><td class=n>$0.01</td></tr><tr><td>Feb 1998</td><td>SOFA</td><td class=n>72</td><td class=n>72</td><td class=n>$56,177.65</td><td class=n>$56,177.65</td><td class=n>$0.00</td></tr><tr><td>Mar 1998</td><td>BED</td><td class=n>72</td><td class=n>72</td><td class=n>$53,964.95</td><td class=n>$53,964.94</td><td class=n>$0.01</td></tr><tr><td>Mar 1998</td><td>CHAIR</td><td class=n>72</td><td class=n>72</td><td class=n>$56,599.48</td><td class=n>$56,599.48</td><td class=n>$0.00</td></tr><tr><td>Mar 1998</td><td>DESK</td><td class=n>72</td><td class=n>72</td><td class=n>$64,013.58</td><td class=n>$64,013.55</td><td class=n>$0.03</td></tr><tr><td>Mar 1998</td><td>SOFA</td><td class=n>72</td><td class=n>72</td><td class=n>$60,566.44</td><td class=n>$60,566.47</td><td class=n>$0.03</td></tr><tr><td>Apr 1998</td><td>BED</td><td class=n>72</td><td class=n>72</td><td class=n>$53,354.11</td><td class=n>$53,354.14</td><td class=n>$0.03</td></tr><tr><td>Apr 1998</td><td>CHAIR</td><td class=n>72</td><td class=n>72</td><td class=n>$58,756.38</td><td class=n>$58,756.38</td><td class=n>$0.00</td></tr><tr><td>Apr 1998</td><td>DESK</td><td class=n>72</td><td class=n>72</td><td class=n>$53,498.78</td><td class=n>$53,498.81</td><td class=n>$0.03</td></tr><tr><td>Apr 1998</td><td>SOFA</td><td class=n>72</td><td class=n>72</td><td class=n>$59,106.05</td><td class=n>$59,106.05</td><td class=n>$0.00</td></tr><tr><td>May 1998</td><td>BED</td><td class=n>72</td><td class=n>72</td><td class=n>$51,975.39</td><td class=n>$51,975.40</td><td class=n>$0.01</td></tr><tr><td>May 1998</td><td>CHAIR</td><td class=n>72</td><td class=n>72</td><td class=n>$49,849.95</td><td class=n>$49,849.92</td><td class=n>$0.03</td></tr><tr><td>May 1998</td><td>DESK</td><td class=n>72</td><td class=n>72</td><td class=n>$53,786.01</td><td class=n>$53,786.00</td><td class=n>$0.01</td></tr><tr><td>May 1998</td><td>SOFA</td><td class=n>72</td><td class=n>72</td><td class=n>$69,295.62</td><td class=n>$69,295.61</td><td class=n>$0.01</td></tr><tr><td>Jun 1998</td><td>BED</td><td class=n>72</td><td class=n>72</td><td class=n>$44,098.78</td><td class=n>$44,098.77</td><td class=n>$0.01</td></tr><tr><td>Jun 1998</td><td>CHAIR</td><td class=n>72</td><td class=n>72</td><td class=n>$65,904.25</td><td class=n>$65,904.24</td><td class=n>$0.01</td></tr><tr><td>Jun 1998</td><td>DESK</td><td class=n>72</td><td class=n>72</td><td class=n>$55,554.02</td><td class=n>$55,554.03</td><td class=n>$0.01</td></tr><tr><td>Jun 1998</td><td>SOFA</td><td class=n>72</td><td class=n>72</td><td class=n>$58,565.58</td><td class=n>$58,565.56</td><td class=n>$0.02</td></tr><tr><td>Jul 1998</td><td>BED</td><td class=n>72</td><td class=n>72</td><td class=n>$58,361.93</td><td class=n>$58,361.94</td><td class=n>$0.01</td></tr><tr><td>Jul 1998</td><td>CHAIR</td><td class=n>72</td><td class=n>72</td><td class=n>$60,537.25</td><td class=n>$60,537.28</td><td class=n>$0.03</td></tr><tr><td>Jul 1998</td><td>DESK</td><td class=n>72</td><td class=n>72</td><td class=n>$60,525.65</td><td class=n>$60,525.64</td><td class=n>$0.01</td></tr><tr><td>Jul 1998</td><td>SOFA</td><td class=n>72</td><td class=n>72</td><td class=n>$61,940.83</td><td class=n>$61,940.84</td><td class=n>$0.01</td></tr><tr><td>Aug 1998</td><td>BED</td><td class=n>72</td><td class=n>72</td><td class=n>$57,295.93</td><td class=n>$57,295.92</td><td class=n>$0.01</td></tr><tr><td>Aug 1998</td><td>CHAIR</td><td class=n>72</td><td class=n>72</td><td class=n>$61,577.05</td><td class=n>$61,577.04</td><td class=n>$0.01</td></tr><tr><td>Aug 1998</td><td>DESK</td><td class=n>72</td><td class=n>72</td><td class=n>$59,154.68</td><td class=n>$59,154.67</td><td class=n>$0.01</td></tr><tr><td>Aug 1998</td><td>SOFA</td><td class=n>72</td><td class=n>72</td><td class=n>$56,190.95</td><td class=n>$56,190.97</td><td class=n>$0.02</td></tr><tr><td>Sep 1998</td><td>BED</td><td class=n>72</td><td class=n>72</td><td class=n>$58,482.51</td><td class=n>$58,482.52</td><td class=n>$0.01</td></tr><tr><td>Sep 1998</td><td>CHAIR</td><td class=n>72</td><td class=n>72</td><td class=n>$54,790.31</td><td class=n>$54,790.31</td><td class=n>$0.00</td></tr><tr><td>Sep 1998</td><td>DESK</td><td class=n>72</td><td class=n>72</td><td class=n>$51,802.42</td><td class=n>$51,802.44</td><td class=n>$0.02</td></tr><tr><td>Sep 1998</td><td>SOFA</td><td class=n>72</td><td class=n>72</td><td class=n>$58,346.78</td><td class=n>$58,346.76</td><td class=n>$0.02</td></tr><tr><td>Oct 1998</td><td>BED</td><td class=n>72</td><td class=n>72</td><td class=n>$51,798.71</td><td class=n>$51,798.70</td><td class=n>$0.01</td></tr><tr><td>Oct 1998</td><td>CHAIR</td><td class=n>72</td><td class=n>72</td><td class=n>$58,571.45</td><td class=n>$58,571.42</td><td class=n>$0.03</td></tr><tr><td>Oct 1998</td><td>DESK</td><td class=n>72</td><td class=n>72</td><td class=n>$57,723.42</td><td class=n>$57,723.40</td><td class=n>$0.02</td></tr><tr><td>Oct 1998</td><td>SOFA</td><td class=n>72</td><td class=n>72</td><td class=n>$61,648.72</td><td class=n>$61,648.72</td><td class=n>$0.00</td></tr><tr><td>Nov 1998</td><td>BED</td><td class=n>72</td><td class=n>72</td><td class=n>$61,032.89</td><td class=n>$61,032.89</td><td class=n>$0.00</td></tr><tr><td>Nov 1998</td><td>CHAIR</td><td class=n>72</td><td class=n>72</td><td class=n>$58,794.22</td><td class=n>$58,794.22</td><td class=n>$0.00</td></tr><tr><td>Nov 1998</td><td>DESK</td><td class=n>72</td><td class=n>72</td><td class=n>$57,138.60</td><td class=n>$57,138.60</td><td class=n>$0.00</td></tr><tr><td>Nov 1998</td><td>SOFA</td><td class=n>72</td><td class=n>72</td><td class=n>$56,635.49</td><td class=n>$56,635.49</td><td class=n>$0.00</td></tr><tr><td>Dec 1998</td><td>BED</td><td class=n>72</td><td class=n>72</td><td class=n>$54,242.82</td><td class=n>$54,242.82</td><td class=n>$0.00</td></tr><tr><td>Dec 1998</td><td>CHAIR</td><td class=n>72</td><td class=n>72</td><td class=n>$54,151.42</td><td class=n>$54,151.39</td><td class=n>$0.03</td></tr><tr><td>Dec 1998</td><td>DESK</td><td class=n>72</td><td class=n>72</td><td class=n>$54,199.63</td><td class=n>$54,199.63</td><td class=n>$0.00</td></tr><tr><td>Dec 1998</td><td>SOFA</td><td class=n>72</td><td class=n>72</td><td class=n>$65,140.28</td><td class=n>$65,140.28</td><td class=n>$0.00</td></tr></tbody></table></div></div><p class=note>All 48 rows are here. Scroll the table to see the rest.</p></div></section><section id=step-8 class=band><div class=in><h2>Step 8. Add the totals</h2><div class=ww><p><b>What it does.</b> Works out totals for each product, each month and the whole year.</p><p><b>Why it’s done this way.</b> One PROC SUMMARY returns every level at once. pandas needs a separate grouping for each level.</p></div><div class=two><figure class=code><figcaption><b>SAS</b><button type=button class=copy>Copy</button></figcaption><pre tabindex=0><code>proc summary data=work.monthly_summary;
+   class product monyr;
+   var prod_count total_sales;
+   output out=work.report_totals(drop=_freq_) sum=;
+run;</code></pre></figure><figure class=code><figcaption><b>Python</b><button type=button class=copy>Copy</button></figcaption><pre tabindex=0><code>def add_totals(summary):
+    levels = {0: [], 1: ["monyr"], 2: ["product"], 3: ["product", "monyr"]}
+    values = ["prod_count", "total_sales"]
+    parts = []
+    for type_, by in levels.items():
+        if by:
+            part = summary.groupby(by, as_index=False)[values].sum()
+        else:
+            part = summary[values].sum().to_frame().T
+        parts.append(part.assign(_type_=type_))
+    return pd.concat(parts, ignore_index=True)</code></pre></figure></div><h3>Result from the Python run</h3><div class=scroll><table class=""><thead><tr><th class=n>_TYPE_</th><th>Level</th><th class=n>Rows</th><th class=n>First count</th><th class=n>First sales</th></tr></thead><tbody><tr><td class=n>3</td><td>Product and month</td><td class=n>48</td><td class=n>72</td><td class=n>$55,744.99</td></tr><tr><td class=n>2</td><td>Product total, right side</td><td class=n>4</td><td class=n>864</td><td class=n>$652,534.49</td></tr><tr><td class=n>1</td><td>Month total, bottom row</td><td class=n>12</td><td class=n>288</td><td class=n>$223,585.75</td></tr><tr><td class=n>0</td><td>Grand total</td><td class=n>1</td><td class=n>3,456</td><td class=n>$2,747,689.62</td></tr></tbody></table></div></div></section><section id=step-9 class=band><div class=in><h2>Step 9. Line up the future columns</h2><div class=ww><p><b>What it does.</b> Writes one row for each column the report will have, count first and then sales.</p><p><b>Why it’s done this way.</b> PROC TRANSPOSE creates columns in the order it meets them, so the order is set here.</p></div><div class=two><figure class=code><figcaption><b>SAS</b><button type=button class=copy>Copy</button></figcaption><pre tabindex=0><code>data work.report_long;
+   set work.report_totals;
+   length month_name $ 9 col_name col_label $ 20;
+
+   row_order = (_type_ in (0, 1));              <i>/* totals row goes last */</i>
+   if row_order then product = 'TOTAL';
+
+   if _type_ in (0, 2) then do;                 <i>/* totals columns last  */</i>
+      month_name  = 'Total';
+      month_order = 13;
+   end;
+   else do;
+      month_name  = strip(put(monyr, monname9.));
+      month_order = month(monyr);
+   end;
+
+   col_order = month_order * 2;
+   col_name  = cats('Count_', month_name);
+   col_label = catx(' ', month_name, 'count');
+   value     = prod_count;
+   output;
+
+   col_order = month_order * 2 + 1;
+   col_name  = cats('Sales_', month_name);
+   col_label = catx(' ', month_name, 'sales');
+   value     = total_sales;
+   output;
+
+   keep row_order product col_order col_name col_label value;
+run;
+
+proc sort data=work.report_long;
+   by row_order product col_order;
+run;</code></pre></figure><figure class=code><figcaption><b>Python</b><button type=button class=copy>Copy</button></figcaption><pre tabindex=0><code>def make_long(totals):
+    rows = []
+    for row in totals.to_dict("records"):
+        is_total_row = row["_type_"] in (0, 1)       <i># goes last</i>
+        is_total_column = row["_type_"] in (0, 2)    <i># goes last</i>
+        if is_total_column:
+            month_name, month_order = "Total", 13
+        else:
+            month = pd.Timestamp(row["monyr"])
+            month_name, month_order = month.month_name(), month.month
+
+        for offset, (prefix, value) in enumerate(
+                [("Count", row["prod_count"]), ("Sales", row["total_sales"])]):
+            rows.append({
+                "row_order": int(is_total_row),
+                "product": "TOTAL" if is_total_row else row["product"],
+                "col_order": month_order * 2 + offset,
+                "col_name": f"{prefix}_{month_name}",
+                "value": value,
+            })
+    return pd.DataFrame(rows).sort_values(
+        ["row_order", "product", "col_order"], ignore_index=True)</code></pre></figure></div><h3>Result from the Python run</h3><div class=scroll><table class=""><thead><tr><th>product</th><th class=n>col_order</th><th>col_name</th><th class=n>value</th></tr></thead><tbody><tr><td>BED</td><td class=n>2</td><td>Count_January</td><td class=n>72</td></tr><tr><td>BED</td><td class=n>3</td><td>Sales_January</td><td class=n>$55,744.99</td></tr><tr><td>BED</td><td class=n>4</td><td>Count_February</td><td class=n>72</td></tr><tr><td>BED</td><td class=n>5</td><td>Sales_February</td><td class=n>$52,181.46</td></tr><tr><td>BED</td><td class=n>6</td><td>Count_March</td><td class=n>72</td></tr><tr><td>BED</td><td class=n>7</td><td>Sales_March</td><td class=n>$53,964.94</td></tr></tbody></table></div><p class=note>The first 6 of 130 rows.</p></div></section><section id=step-10 class=band><div class=in><h2>Step 10. Turn rows into columns</h2><div class=ww><p><b>What it does.</b> Gives each product one row, with a count and sales pair for every month and totals at the end.</p><p><b>Why it’s done this way.</b> PROC TRANSPOSE has no single match in Python. pandas pivots the table but sorts the columns alphabetically, so the month order has to be put back.</p></div><div class=two><figure class=code><figcaption><b>SAS</b><button type=button class=copy>Copy</button></figcaption><pre tabindex=0><code>proc transpose data=work.report_long
+               out=work.sales_report(drop=_name_ row_order);
+   by row_order product;
+   id col_name;
+   idlabel col_label;
+   var value;
+run;
+
+title "Count and sales by product and month";
+proc print data=work.sales_report noobs label;
+   format Count_: comma8. Sales_: dollar16.2;
+   label product = 'Product';
+run;
+title;</code></pre></figure><figure class=code><figcaption><b>Python</b><button type=button class=copy>Copy</button></figcaption><pre tabindex=0><code>def transpose(long):
+    column_order = (long.sort_values("col_order")["col_name"]
+                    .drop_duplicates().tolist())
+    report = (long.pivot(index=["row_order", "product"],
+                         columns="col_name", values="value")
+              .sort_index()[column_order]
+              .reset_index()
+              .drop(columns="row_order"))
+    report.columns.name = None
+    for column in column_order:
+        if column.startswith("Count_") and report[column].notna().all():
+            report[column] = report[column].astype(int)
+    return report</code></pre></figure></div><h3>Compared with the results exported from SAS</h3><h4>SAS result</h4><div class="scroll sync" tabindex=0><table class=wide><thead><tr><th rowspan=2>Product</th><th colspan=2>January</th><th colspan=2>February</th><th colspan=2>March</th><th colspan=2>April</th><th colspan=2>May</th><th colspan=2>June</th><th colspan=2>July</th><th colspan=2>August</th><th colspan=2>September</th><th colspan=2>October</th><th colspan=2>November</th><th colspan=2>December</th><th colspan=2>Total</th></tr><tr><th class=n>Count</th><th class=n>Sales</th><th class=n>Count</th><th class=n>Sales</th><th class=n>Count</th><th class=n>Sales</th><th class=n>Count</th><th class=n>Sales</th><th class=n>Count</th><th class=n>Sales</th><th class=n>Count</th><th class=n>Sales</th><th class=n>Count</th><th class=n>Sales</th><th class=n>Count</th><th class=n>Sales</th><th class=n>Count</th><th class=n>Sales</th><th class=n>Count</th><th class=n>Sales</th><th class=n>Count</th><th class=n>Sales</th><th class=n>Count</th><th class=n>Sales</th><th class=n>Count</th><th class=n>Sales</th></tr></thead><tbody><tr><th>BED</th><td class=n>72</td><td class="n df">$55,745.01</td><td class=n>72</td><td class="n df">$52,181.48</td><td class=n>72</td><td class="n df">$53,964.95</td><td class=n>72</td><td class="n df">$53,354.11</td><td class=n>72</td><td class="n df">$51,975.39</td><td class=n>72</td><td class="n df">$44,098.78</td><td class=n>72</td><td class="n df">$58,361.93</td><td class=n>72</td><td class="n df">$57,295.93</td><td class=n>72</td><td class="n df">$58,482.51</td><td class=n>72</td><td class="n df">$51,798.71</td><td class=n>72</td><td class="n">$61,032.89</td><td class=n>72</td><td class="n">$54,242.82</td><td class=n>864</td><td class="n df">$652,534.50</td></tr><tr><th>CHAIR</th><td class=n>72</td><td class="n df">$53,444.00</td><td class=n>72</td><td class="n df">$58,058.33</td><td class=n>72</td><td class="n">$56,599.48</td><td class=n>72</td><td class="n">$58,756.38</td><td class=n>72</td><td class="n df">$49,849.95</td><td class=n>72</td><td class="n df">$65,904.25</td><td class=n>72</td><td class="n df">$60,537.25</td><td class=n>72</td><td class="n df">$61,577.05</td><td class=n>72</td><td class="n">$54,790.31</td><td class=n>72</td><td class="n df">$58,571.45</td><td class=n>72</td><td class="n">$58,794.22</td><td class=n>72</td><td class="n df">$54,151.42</td><td class=n>864</td><td class="n df">$691,034.08</td></tr><tr><th>DESK</th><td class=n>72</td><td class="n df">$48,325.88</td><td class=n>72</td><td class="n df">$58,713.18</td><td class=n>72</td><td class="n df">$64,013.58</td><td class=n>72</td><td class="n df">$53,498.78</td><td class=n>72</td><td class="n df">$53,786.01</td><td class=n>72</td><td class="n df">$55,554.02</td><td class=n>72</td><td class="n df">$60,525.65</td><td class=n>72</td><td class="n df">$59,154.68</td><td class=n>72</td><td class="n df">$51,802.42</td><td class=n>72</td><td class="n df">$57,723.42</td><td class=n>72</td><td class="n">$57,138.60</td><td class=n>72</td><td class="n">$54,199.63</td><td class=n>864</td><td class="n df">$674,435.84</td></tr><tr><th>SOFA</th><td class=n>72</td><td class="n">$66,070.91</td><td class=n>72</td><td class="n">$56,177.65</td><td class=n>72</td><td class="n df">$60,566.44</td><td class=n>72</td><td class="n">$59,106.05</td><td class=n>72</td><td class="n df">$69,295.62</td><td class=n>72</td><td class="n df">$58,565.58</td><td class=n>72</td><td class="n df">$61,940.83</td><td class=n>72</td><td class="n df">$56,190.95</td><td class=n>72</td><td class="n df">$58,346.78</td><td class=n>72</td><td class="n">$61,648.72</td><td class=n>72</td><td class="n">$56,635.49</td><td class=n>72</td><td class="n">$65,140.28</td><td class=n>864</td><td class="n">$729,685.31</td></tr><tr><th>TOTAL</th><td class=n>288</td><td class="n df">$223,585.79</td><td class=n>288</td><td class="n df">$225,130.64</td><td class=n>288</td><td class="n">$235,144.44</td><td class=n>288</td><td class="n df">$224,715.32</td><td class=n>288</td><td class="n df">$224,906.97</td><td class=n>288</td><td class="n df">$224,122.62</td><td class=n>288</td><td class="n df">$241,365.66</td><td class=n>288</td><td class="n df">$234,218.61</td><td class=n>288</td><td class="n df">$223,422.02</td><td class=n>288</td><td class="n df">$229,742.29</td><td class=n>288</td><td class="n df">$233,601.21</td><td class=n>288</td><td class="n df">$227,734.15</td><td class=n>3,456</td><td class="n df">$2,747,689.72</td></tr></tbody></table></div><h4>Python result</h4><div class="scroll sync" tabindex=0><table class=wide><thead><tr><th rowspan=2>Product</th><th colspan=2>January</th><th colspan=2>February</th><th colspan=2>March</th><th colspan=2>April</th><th colspan=2>May</th><th colspan=2>June</th><th colspan=2>July</th><th colspan=2>August</th><th colspan=2>September</th><th colspan=2>October</th><th colspan=2>November</th><th colspan=2>December</th><th colspan=2>Total</th></tr><tr><th class=n>Count</th><th class=n>Sales</th><th class=n>Count</th><th class=n>Sales</th><th class=n>Count</th><th class=n>Sales</th><th class=n>Count</th><th class=n>Sales</th><th class=n>Count</th><th class=n>Sales</th><th class=n>Count</th><th class=n>Sales</th><th class=n>Count</th><th class=n>Sales</th><th class=n>Count</th><th class=n>Sales</th><th class=n>Count</th><th class=n>Sales</th><th class=n>Count</th><th class=n>Sales</th><th class=n>Count</th><th class=n>Sales</th><th class=n>Count</th><th class=n>Sales</th><th class=n>Count</th><th class=n>Sales</th></tr></thead><tbody><tr><th>BED</th><td class=n>72</td><td class="n df">$55,744.99</td><td class=n>72</td><td class="n df">$52,181.46</td><td class=n>72</td><td class="n df">$53,964.94</td><td class=n>72</td><td class="n df">$53,354.14</td><td class=n>72</td><td class="n df">$51,975.40</td><td class=n>72</td><td class="n df">$44,098.77</td><td class=n>72</td><td class="n df">$58,361.94</td><td class=n>72</td><td class="n df">$57,295.92</td><td class=n>72</td><td class="n df">$58,482.52</td><td class=n>72</td><td class="n df">$51,798.70</td><td class=n>72</td><td class="n">$61,032.89</td><td class=n>72</td><td class="n">$54,242.82</td><td class=n>864</td><td class="n df">$652,534.49</td></tr><tr><th>CHAIR</th><td class=n>72</td><td class="n df">$53,443.99</td><td class=n>72</td><td class="n df">$58,058.35</td><td class=n>72</td><td class="n">$56,599.48</td><td class=n>72</td><td class="n">$58,756.38</td><td class=n>72</td><td class="n df">$49,849.92</td><td class=n>72</td><td class="n df">$65,904.24</td><td class=n>72</td><td class="n df">$60,537.28</td><td class=n>72</td><td class="n df">$61,577.04</td><td class=n>72</td><td class="n">$54,790.31</td><td class=n>72</td><td class="n df">$58,571.42</td><td class=n>72</td><td class="n">$58,794.22</td><td class=n>72</td><td class="n df">$54,151.39</td><td class=n>864</td><td class="n df">$691,034.02</td></tr><tr><th>DESK</th><td class=n>72</td><td class="n df">$48,325.86</td><td class=n>72</td><td class="n df">$58,713.17</td><td class=n>72</td><td class="n df">$64,013.55</td><td class=n>72</td><td class="n df">$53,498.81</td><td class=n>72</td><td class="n df">$53,786.00</td><td class=n>72</td><td class="n df">$55,554.03</td><td class=n>72</td><td class="n df">$60,525.64</td><td class=n>72</td><td class="n df">$59,154.67</td><td class=n>72</td><td class="n df">$51,802.44</td><td class=n>72</td><td class="n df">$57,723.40</td><td class=n>72</td><td class="n">$57,138.60</td><td class=n>72</td><td class="n">$54,199.63</td><td class=n>864</td><td class="n df">$674,435.80</td></tr><tr><th>SOFA</th><td class=n>72</td><td class="n">$66,070.91</td><td class=n>72</td><td class="n">$56,177.65</td><td class=n>72</td><td class="n df">$60,566.47</td><td class=n>72</td><td class="n">$59,106.05</td><td class=n>72</td><td class="n df">$69,295.61</td><td class=n>72</td><td class="n df">$58,565.56</td><td class=n>72</td><td class="n df">$61,940.84</td><td class=n>72</td><td class="n df">$56,190.97</td><td class=n>72</td><td class="n df">$58,346.76</td><td class=n>72</td><td class="n">$61,648.72</td><td class=n>72</td><td class="n">$56,635.49</td><td class=n>72</td><td class="n">$65,140.28</td><td class=n>864</td><td class="n">$729,685.31</td></tr><tr><th>TOTAL</th><td class=n>288</td><td class="n df">$223,585.75</td><td class=n>288</td><td class="n df">$225,130.63</td><td class=n>288</td><td class="n">$235,144.44</td><td class=n>288</td><td class="n df">$224,715.38</td><td class=n>288</td><td class="n df">$224,906.93</td><td class=n>288</td><td class="n df">$224,122.60</td><td class=n>288</td><td class="n df">$241,365.70</td><td class=n>288</td><td class="n df">$234,218.60</td><td class=n>288</td><td class="n df">$223,422.03</td><td class=n>288</td><td class="n df">$229,742.24</td><td class=n>288</td><td class="n df">$233,601.20</td><td class=n>288</td><td class="n df">$227,734.12</td><td class=n>3,456</td><td class="n df">$2,747,689.62</td></tr></tbody></table></div><p class=note>Scroll either table and the other follows. Underlined sales differ by at least a cent once shown to two decimals.</p></div></section><section id=result class=band><div class=in><h2>Every count matches, and sales agree to within cents</h2><div class=ww><div><p><b>Counts.</b> All 65 counts in the final report are identical, and so are the rows, the columns and the month order.</p><p><b>Sales.</b> The largest difference for one product and month is $0.03. On the grand total it is $0.10.</p></div><div><p><b>Why sales differ at all.</b> The sales in the SAS help table have more than two decimal places, even though real dollar amounts would not. The CSV export rounded each one to two decimals. SAS adds up the original amounts and Python the rounded ones. Every difference is small enough for that rounding to explain.</p></div></div>
+<h3>What this demo doesn’t show</h3><ul><li>The AI had the conversion rules in front of it, including the one about RETAIN. This doesn’t prove an AI would spot RETAIN without being told.</li><li>Only the results of steps 7 and 10 were exported from SAS and compared. The other steps show the Python result.</li></ul></div></section></main><script>{
+const $=s=>document.querySelectorAll(s);
+$('.copy').forEach(b=>b.addEventListener('click',async()=>{const t=b.closest('figure').querySelector('code').textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',1800)}));
+const sy=[...$('.sync')];sy.forEach(a=>a.addEventListener('scroll',()=>sy.forEach(b=>{if(b!==a&&Math.abs(b.scrollLeft-a.scrollLeft)>1)b.scrollLeft=a.scrollLeft})));
+const rows=[...$('.rt tbody tr')],held=document.getElementById('held'),why=document.getElementById('why');let i=3;
+const show=()=>{rows.forEach((r,n)=>r.classList.toggle('on',n===i));const c=rows[i].cells,v=c[4].textContent,p=c[2].textContent;held.textContent=v;
+why.textContent=v==='1'?`The product changed to ${p}, so the count restarts at 1.`:`Still ${p}. The last row held ${v-1}, so this row is ${v-1} + 1.`};
+document.getElementById('next').addEventListener('click',()=>{i=(i+1)%rows.length;show()});show();
+}</script></body></html>
