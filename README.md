@@ -4,7 +4,7 @@ A SAS reporting job, converted to Python with the help of AI, step by step.
 
 **Start with the demo page: [https://strangeone131-cmd.github.io/SAS2Python/](https://strangeone131-cmd.github.io/SAS2Python/)**
 
-For each of the 10 steps it shows the SAS code beside the Python code, what the step does, why it is done that way, and its result.
+It covers where the data comes from, what the job does, the problems that came up and how they were solved, and the finished report. Open "For technical reviewers" at the bottom to see all 10 steps with the SAS and Python code side by side.
 
 ## What the job does
 It picks US states from one table, uses that list to pull one year of furniture sales from a second table, and reports counts and sales by product and month. The two tables are treated as if they were on two different database servers, so they are never joined.
@@ -21,7 +21,7 @@ Compared with the output exported from SAS, every count in the report is identic
 ## Files
 | File | What it is |
 |---|---|
-| [`docs/index.html`](docs/index.html) | The side-by-side demo page |
+| [`docs/index.html`](docs/index.html) | The source file of the demo page (use the link at the top to view it) |
 | [`code/full_sales_process.sas`](code/full_sales_process.sas) | The SAS job, with notes on each step |
 | [`code/full_sales_process.py`](code/full_sales_process.py) | The Python version, with the same step numbers |
 
